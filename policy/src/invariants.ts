@@ -1895,6 +1895,13 @@ export const invariants = {
       "The listing is an input of the surface snapshot itself. The docs build writes those pages into content/ without tracking them, so a listing read from the disk alone would differ between a clean checkout and one that has built the docs, and no journey reads the snapshot.",
     imports: ["../src/implementation/surface/sites.ts"],
   },
+  "cache-lease-survives-failed-renew": {
+    file: "packages/app-cache/test/hold-leases.test.ts",
+    rule: "A held cache lease stays held, and is renewed on every later tick, when a renew command fails or times out; only a store reply that refuses the renewal stops it.",
+    whyNoSurface:
+      "Lease renewal runs inside a host's cache session. A lost lease shows on a surface only as a rare failed read after a slow load, so the renewal loop is asserted directly on holdLeases.",
+    imports: ["../src/index.ts"],
+  },
   "cache-prefetch-session-linearizable": {
     file: "packages/sdk/test/cache-prefetch.test.ts",
     rule: "A cache prefetch session serves matching multi-key reads and fresh non-refresh acquires from its prefetched snapshot, invalidates keys on misses, expiry or refresh, clears the snapshot on any mutating cache command, ignores snapshots from another namespace, and emits one bounded ordered hint only when observed keys differ from the prefetched set.",

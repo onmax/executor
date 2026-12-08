@@ -248,13 +248,12 @@ export const holdLeases = (transport: CacheTransport) =>
             leases,
             ([key, lease]) =>
               command({ operation: "renew", key, lease }).pipe(
-                Effect.map((reply) => reply === true),
-                Effect.orElseSucceed(() => false),
-                Effect.flatMap((renewed) =>
+                Effect.flatMap((reply) =>
                   Effect.sync(() => {
-                    if (!renewed && held.get(key) === lease) held.delete(key);
+                    if (reply !== true && held.get(key) === lease) held.delete(key);
                   }),
                 ),
+                Effect.catch(() => Effect.void),
               ),
             { discard: true },
           ).pipe(
